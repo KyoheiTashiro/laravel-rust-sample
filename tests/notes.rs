@@ -45,11 +45,7 @@ async fn a_note_needs_a_title(app: Application) -> laravel::Result<()> {
 async fn users_cannot_see_someone_elses_note(app: Application) -> laravel::Result<()> {
     let owner = User::factory().create().await?;
     let stranger = User::factory().create().await?;
-    let note = create!(Note {
-        user: &owner,
-        title: "秘密"
-    })
-    .await?;
+    let note = Note::factory().for_(Note::user, &owner).create().await?;
 
     app.get(format!("/notes/{}", note.id))
         .acting_as(&stranger)
@@ -63,11 +59,7 @@ async fn users_cannot_see_someone_elses_note(app: Application) -> laravel::Resul
 async fn users_can_attach_download_and_remove_a_file(app: Application) -> laravel::Result<()> {
     let disk = storage::fake("local")?;
     let user = User::factory().create().await?;
-    let note = create!(Note {
-        user: &user,
-        title: "領収書"
-    })
-    .await?;
+    let note = Note::factory().for_(Note::user, &user).create().await?;
     let attachments = format!("/notes/{}/attachments", note.id);
 
     app.post(&attachments)
@@ -99,13 +91,7 @@ async fn users_can_attach_download_and_remove_a_file(app: Application) -> larave
 #[laravel::test]
 async fn the_list_shows_ten_notes_per_page(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    for number in 1..=11 {
-        create!(Note {
-            user: &user,
-            title: format!("メモ {number}")
-        })
-        .await?;
-    }
+    Note::factory().count(11).for_(Note::user, &user).create().await?;
 
     app.get("/notes")
         .acting_as(&user)
@@ -128,23 +114,23 @@ async fn the_list_shows_ten_notes_per_page(app: Application) -> laravel::Result<
 async fn the_list_can_be_searched_by_title_and_body(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let stranger = User::factory().create().await?;
-    create!(Note {
+    create!(Note::factory() {
         user: &user,
         title: "買い物",
         body: "牛乳"
     })
     .await?;
-    create!(Note {
+    create!(Note::factory() {
         user: &user,
         title: "牛乳の賞味期限"
     })
     .await?;
-    create!(Note {
+    create!(Note::factory() {
         user: &user,
         title: "読書"
     })
     .await?;
-    create!(Note {
+    create!(Note::factory() {
         user: &stranger,
         title: "牛乳"
     })
@@ -163,11 +149,7 @@ async fn the_list_can_be_searched_by_title_and_body(app: Application) -> laravel
 #[laravel::test]
 async fn users_can_update_a_note(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let note = create!(Note {
-        user: &user,
-        title: "下書き"
-    })
-    .await?;
+    let note = Note::factory().for_(Note::user, &user).create().await?;
 
     app.put(format!("/notes/{}", note.id))
         .acting_as(&user)
@@ -185,11 +167,7 @@ async fn users_can_update_a_note(app: Application) -> laravel::Result<()> {
 async fn users_cannot_update_someone_elses_note(app: Application) -> laravel::Result<()> {
     let owner = User::factory().create().await?;
     let stranger = User::factory().create().await?;
-    let note = create!(Note {
-        user: &owner,
-        title: "秘密"
-    })
-    .await?;
+    let note = Note::factory().for_(Note::user, &owner).create().await?;
 
     app.put(format!("/notes/{}", note.id))
         .acting_as(&stranger)
@@ -197,7 +175,7 @@ async fn users_cannot_update_someone_elses_note(app: Application) -> laravel::Re
         .await
         .assert_forbidden();
 
-    app.assert_database_has("notes", json!({ "id": note.id, "title": "秘密" }))
+    app.assert_database_has("notes", json!({ "id": note.id, "title": note.title }))
         .await;
 
     Ok(())
@@ -207,11 +185,7 @@ async fn users_cannot_update_someone_elses_note(app: Application) -> laravel::Re
 async fn deleting_a_note_removes_its_files(app: Application) -> laravel::Result<()> {
     let disk = storage::fake("local")?;
     let user = User::factory().create().await?;
-    let note = create!(Note {
-        user: &user,
-        title: "領収書"
-    })
-    .await?;
+    let note = Note::factory().for_(Note::user, &user).create().await?;
 
     app.post(format!("/notes/{}/attachments", note.id))
         .acting_as(&user)
@@ -237,11 +211,7 @@ async fn users_cannot_download_someone_elses_file(app: Application) -> laravel::
     let _disk = storage::fake("local")?;
     let owner = User::factory().create().await?;
     let stranger = User::factory().create().await?;
-    let note = create!(Note {
-        user: &owner,
-        title: "領収書"
-    })
-    .await?;
+    let note = Note::factory().for_(Note::user, &owner).create().await?;
     let attachments = format!("/notes/{}/attachments", note.id);
 
     app.post(&attachments)
@@ -262,11 +232,7 @@ async fn users_cannot_download_someone_elses_file(app: Application) -> laravel::
 #[laravel::test]
 async fn an_attachment_needs_a_file(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let note = create!(Note {
-        user: &user,
-        title: "領収書"
-    })
-    .await?;
+    let note = Note::factory().for_(Note::user, &user).create().await?;
 
     app.post(format!("/notes/{}/attachments", note.id))
         .acting_as(&user)

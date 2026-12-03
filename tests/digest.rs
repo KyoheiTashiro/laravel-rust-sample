@@ -10,20 +10,18 @@ async fn the_digest_lists_only_notes_from_the_last_week(app: Application) -> lar
     let active = User::factory().create().await?;
     let idle = User::factory().create().await?;
     let long_ago = laravel::now().timestamp().minus(8.days());
-    create!(Note {
+    create!(Note::factory() {
         user: &active,
         title: "今週"
     })
     .await?;
-    create!(Note {
+    create!(Note::factory() {
         user: &active,
-        title: "先々週",
         created_at: long_ago
     })
     .await?;
-    create!(Note {
+    create!(Note::factory() {
         user: &idle,
-        title: "昔",
         created_at: long_ago
     })
     .await?;

@@ -9,7 +9,7 @@ use laravel::testing::prelude::*;
 #[laravel::test]
 async fn a_new_note_is_announced_to_its_owner(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let note = create!(Note {
+    let note = create!(Note::factory() {
         user: &user,
         title: "買い物"
     })

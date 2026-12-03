@@ -2,7 +2,6 @@ use app::mail::{GettingStartedTips, Welcome};
 use app::models::{Note, User};
 use app::workflows::OnboardUser;
 use laravel::mail;
-use laravel::model::create;
 use laravel::testing::prelude::*;
 use laravel::time::ToSpan;
 
@@ -32,11 +31,7 @@ async fn users_with_a_note_get_no_tips(app: Application) -> laravel::Result<()> 
     let user = User::factory().create().await?;
 
     let run = app.workflow(OnboardUser { user_id: user.id }).await;
-    create!(Note {
-        user: &user,
-        title: "買い物"
-    })
-    .await?;
+    Note::factory().for_(Note::user, &user).create().await?;
 
     app.travel(3.days());
     run.advance().await;
