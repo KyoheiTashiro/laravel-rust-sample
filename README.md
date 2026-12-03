@@ -30,6 +30,8 @@ make init
 | `make clean` | 停止し、データベースと添付ファイルも削除する |
 | `make logs` | `app` と `worker` のログを表示する |
 | `make test` | テストを実行する。`make test ARGS=notes` のように名前で絞り込める |
+| `make fmt` | Rust のコードを整形する |
+| `make lint` | CI と同じ Rust の整形チェックと clippy を実行する |
 | `make app` | `app` コンテナに入る |
 | `make mysql` | MySQL に接続する |
 | `make redis` | Redis に接続する |

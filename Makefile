@@ -1,7 +1,12 @@
 ENV ?= .env
 BIN := ./laravel-rust-sample
+RUST_IMAGE := rust:1-trixie
+CARGO_RUN := docker run --rm -v "$(CURDIR)":/app -w /app \
+	-v laravel-rust-sample-test-registry:/usr/local/cargo/registry \
+	-v laravel-rust-sample-test-build:/usr/local/cargo/build \
+	-e CARGO_TARGET_DIR=/usr/local/cargo/build/target
 
-.PHONY: init key build migrate seed up dev down clean logs app mysql redis test
+.PHONY: init key build migrate seed up dev down clean logs app mysql redis test fmt lint
 
 # First-time setup: .env, image, APP_KEY, then migrate, seed and start everything.
 init: $(ENV) build key migrate seed up
@@ -57,12 +62,16 @@ logs:
 # memory. Filter by name with `make test ARGS=notes`.
 test:
 	docker compose up -d --wait mysql
-	docker run --rm --network laravel-rust-sample_default \
-		-v "$(CURDIR)":/app -w /app \
-		-v laravel-rust-sample-test-registry:/usr/local/cargo/registry \
-		-v laravel-rust-sample-test-build:/usr/local/cargo/build \
-		-e CARGO_TARGET_DIR=/usr/local/cargo/build/target \
-		rust:1-trixie cargo test --locked -j 1 $(ARGS)
+	$(CARGO_RUN) --network laravel-rust-sample_default $(RUST_IMAGE) cargo test --locked -j 1 $(ARGS)
+
+# The Rust image ships without rustfmt and clippy, so each run installs the component first.
+fmt:
+	$(CARGO_RUN) $(RUST_IMAGE) sh -c 'rustup component add rustfmt && cargo fmt'
+
+# The same Rust checks as CI.
+lint:
+	$(CARGO_RUN) $(RUST_IMAGE) sh -c 'rustup component add rustfmt clippy && \
+		cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings'
 
 # Shells into the running containers.
 app:
