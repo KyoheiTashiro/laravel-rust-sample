@@ -1,0 +1,9 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>ようこそ</h1>
+    <p>{{ name }}さん、登録ありがとうございます。</p>
+
+    {{ mail.button("メモを書く", url) }}
+{% endblock %}

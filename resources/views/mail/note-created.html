@@ -1,0 +1,9 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>メモを作成しました</h1>
+    <p>「{{ title }}」を保存しました。</p>
+
+    {{ mail.button("メモを開く", url) }}
+{% endblock %}
