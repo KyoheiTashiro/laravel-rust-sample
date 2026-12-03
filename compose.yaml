@@ -26,6 +26,7 @@ x-app: &app
         MAIL_HOST: mailpit
         MAIL_PORT: '1025'
         MAIL_FROM_ADDRESS: memo@example.com
+        OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
 
 services:
     nginx:
@@ -116,6 +117,12 @@ services:
         image: axllent/mailpit
         ports:
             - '8025:8025'
+
+    # Receives traces over OTLP/HTTP on 4318 and keeps them in memory.
+    jaeger:
+        image: jaegertracing/jaeger
+        ports:
+            - '16686:16686'
 
     # Frontend hot reload, started by `make dev`.
     vite:

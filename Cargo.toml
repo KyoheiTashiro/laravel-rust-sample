@@ -10,7 +10,7 @@ publish = false
 name = "app"
 
 [dependencies]
-laravel-rust = { version = "0.1", features = ["database-mysql", "redis", "s3"] }
+laravel-rust = { version = "0.1", features = ["database-mysql", "opentelemetry", "redis", "s3"] }
 lettre = { version = "0.11", default-features = false, features = ["smtp-transport", "tokio1"] }
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }

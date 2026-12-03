@@ -14,7 +14,8 @@ make init
 | --- | --- | --- |
 | アプリ | http://localhost:8088 | メール `test@example.com`、パスワード `password` でログインする |
 | Mailpit | http://localhost:8025 | メモ作成時の通知メールが届く |
-| RustFS | http://localhost:9001/rustfs/console/ | アクセスキー `memo-admin`、シークレットキー `memo-secret` |
+| Jaeger | http://localhost:16686 | リクエストやジョブのトレースを見る。Service で `Memo` を選ぶ |
+| RustFS | http://localhost:9001 | アクセスキー `memo-admin`、シークレットキー `memo-secret` |
 
 添付ファイルは RustFS の `memo` バケットに保存されます。MySQL と Redis のポートはホストに公開していません。
 
@@ -56,6 +57,7 @@ make dev
 | `rustfs` | 添付ファイルの保存先。S3 互換 |
 | `rustfs-init` | 起動時に一度だけ `memo` バケットを作成する |
 | `mailpit` | 開発用のメール受信箱 |
+| `jaeger` | トレースの保存と表示。`app`、`worker`、`scheduler` が OpenTelemetry で送る。データはメモリ上にあり、再起動で消える |
 | `vite` | Vite 開発サーバー。`make dev` のときだけ起動する |
 
 SMTP 送信は `src/support/smtp.rs` の自作トランスポートで行っています。TLS と認証には対応していないため、Mailpit 以外の宛先には使えません。
