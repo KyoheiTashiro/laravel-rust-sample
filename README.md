@@ -29,7 +29,7 @@ make init
 | `make down` | 停止する。データは残る |
 | `make clean` | 停止し、データベースと添付ファイルも削除する |
 | `make logs` | `app` と `worker` のログを表示する |
-| `make test` | テストを実行する。`make test ARGS=notes` のように名前で絞り込める。初回は依存クレートのビルドに時間がかかる |
+| `make test` | テストを実行する。`make test ARGS=notes` のように名前で絞り込める |
 | `make app` | `app` コンテナに入る |
 | `make mysql` | MySQL に接続する |
 | `make redis` | Redis に接続する |
@@ -55,7 +55,7 @@ make dev
 | `rustfs` | 添付ファイルの保存先。S3 互換 |
 | `rustfs-init` | 起動時に一度だけ `memo` バケットを作成する |
 | `mailpit` | 開発用のメール受信箱 |
-| `jaeger` | トレースの保存と表示。`app`、`worker`、`scheduler` が OpenTelemetry で送る。データはメモリ上にあり、再起動で消える |
+| `jaeger` | トレースの保存と表示。`app`、`worker`、`scheduler` が OpenTelemetry で送る |
 | `vite` | Vite 開発サーバー。`make dev` のときだけ起動する |
 
 SMTP 送信は `src/support/smtp.rs` の自作トランスポートで行っています。TLS と認証には対応していないため、Mailpit 以外の宛先には使えません。
