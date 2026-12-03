@@ -17,8 +17,6 @@ make init
 | Jaeger | http://localhost:16686 | リクエストやジョブのトレースを見る。Service で `Memo` を選ぶ |
 | RustFS | http://localhost:9001 | アクセスキー `memo-admin`、シークレットキー `memo-secret` |
 
-添付ファイルは RustFS の `memo` バケットに保存されます。MySQL と Redis のポートはホストに公開していません。
-
 ## make コマンド
 
 | コマンド | 内容 |
