@@ -15,7 +15,11 @@ pub async fn notes() -> laravel::Result<()> {
         return Ok(());
     }
 
-    Note::factory().count(DEMO_NOTES).for_(Note::user, &user).create().await?;
+    Note::factory()
+        .count(DEMO_NOTES)
+        .for_(Note::user, &user)
+        .create()
+        .await?;
 
     Ok(())
 }
