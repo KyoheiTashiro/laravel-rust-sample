@@ -1,5 +1,5 @@
 use laravel::auth::policy;
-use laravel::model::{BelongsTo, HasMany, model};
+use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
 use crate::models::{Attachment, User};
@@ -25,5 +25,18 @@ pub struct NotePolicy;
 impl NotePolicy {
     pub fn manage(user: &User, note: &Note) -> bool {
         user.id == note.user_id
+    }
+}
+
+#[factory(Note)]
+pub struct NoteFactory;
+
+impl NoteFactory {
+    fn definition(fake: &mut Faker) -> impl IntoCreate<Note> {
+        create!(Note {
+            user: User::factory(),
+            title: fake.sentence(),
+            body: fake.paragraph(),
+        })
     }
 }
