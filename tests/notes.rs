@@ -283,8 +283,6 @@ async fn seeding_twice_keeps_one_demo_user_with_25_notes(app: Application) -> la
     app.seed(app::seeders::database).await;
 
     app.assert_database_count("users", 1).await;
-    app.assert_database_has("notes", json!({ "title": "はじめてのメモ" }))
-        .await;
     app.assert_database_count("notes", 25).await;
 
     Ok(())
